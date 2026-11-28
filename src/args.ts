@@ -1,10 +1,12 @@
-/**
- * Parse CLI arguments into an options object.
- * @param {string[]} argv
- * @returns {{ help: boolean, version: boolean, dryRun: boolean, unknown: string[] }}
- */
-export function parseArgs(argv) {
-  const options = {
+export interface CliOptions {
+  help: boolean;
+  version: boolean;
+  dryRun: boolean;
+  unknown: string[];
+}
+
+export function parseArgs(argv: string[]): CliOptions {
+  const options: CliOptions = {
     help: false,
     version: false,
     dryRun: false,
@@ -26,7 +28,7 @@ export function parseArgs(argv) {
   return options;
 }
 
-export function getHelpText() {
+export function getHelpText(): string {
   return `gh-repo-cleaner — Zero-dependency interactive GitHub repository cleaner
 
 Usage:

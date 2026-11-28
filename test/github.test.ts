@@ -5,12 +5,15 @@ import {
   fetchOwnedRepositories,
   deleteRepository,
   RateLimitError,
+  type FetchLike,
 } from "../src/github.js";
 
 describe("github client", () => {
   it("fetches authenticated user", async () => {
-    const mockFetch = async () => ({
+    const mockFetch: FetchLike = async () => ({
       ok: true,
+      status: 200,
+      statusText: "OK",
       json: async () => ({ login: "emirxmertoglu" }),
     });
 
@@ -19,14 +22,14 @@ describe("github client", () => {
   });
 
   it("paginates owned repositories with affiliation=owner", async () => {
-    const calls = [];
+    const calls: string[] = [];
     const page1 = Array.from({ length: 100 }, (_, i) => ({ name: `repo-${i}` }));
     const page2 = [{ name: "repo-100" }];
 
-    const mockFetch = async (url) => {
+    const mockFetch: FetchLike = async (url) => {
       calls.push(url);
       const data = url.endsWith("page=1") ? page1 : page2;
-      return { ok: true, status: 200, json: async () => data };
+      return { ok: true, status: 200, statusText: "OK", json: async () => data };
     };
 
     const repos = await fetchOwnedRepositories("tok", mockFetch);
@@ -37,11 +40,12 @@ describe("github client", () => {
   });
 
   it("throws RateLimitError on 429 during deletion", async () => {
-    const mockFetch = async () => ({
+    const mockFetch: FetchLike = async () => ({
       ok: false,
       status: 429,
       statusText: "Too Many Requests",
-      headers: new Map(),
+      headers: { get: () => null },
+      json: async () => ({}),
     });
 
     await assert.rejects(

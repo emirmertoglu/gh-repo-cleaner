@@ -1,6 +1,29 @@
 const BASE_URL = "https://api.github.com";
 
-function buildHeaders(token) {
+export interface GitHubUser {
+  login: string;
+}
+
+export interface GitHubRepo {
+  name: string;
+  private?: boolean;
+  fork?: boolean;
+  stargazers_count?: number;
+  updated_at?: string;
+}
+
+export type FetchLike = (
+  input: string,
+  init?: RequestInit
+) => Promise<{
+  ok: boolean;
+  status: number;
+  statusText: string;
+  headers?: { get(name: string): string | null };
+  json(): Promise<unknown>;
+}>;
+
+function buildHeaders(token: string): Record<string, string> {
   return {
     Accept: "application/vnd.github+json",
     Authorization: `Bearer ${token}`,
@@ -16,13 +39,10 @@ export class RateLimitError extends Error {
   }
 }
 
-/**
- * Fetch the authenticated user's profile.
- * @param {string} token
- * @param {typeof fetch} [fetchFn]
- * @returns {Promise<{ login: string }>}
- */
-export async function fetchAuthenticatedUser(token, fetchFn = fetch) {
+export async function fetchAuthenticatedUser(
+  token: string,
+  fetchFn: FetchLike = fetch
+): Promise<GitHubUser> {
   const res = await fetchFn(`${BASE_URL}/user`, {
     headers: buildHeaders(token),
   });
@@ -31,24 +51,21 @@ export async function fetchAuthenticatedUser(token, fetchFn = fetch) {
     throw new Error(`Authentication failed (${res.status} ${res.statusText}). Check your token.`);
   }
 
-  return res.json();
+  return (await res.json()) as GitHubUser;
 }
 
-/**
- * Fetch all repositories owned by the authenticated user (paginated).
- * @param {string} token
- * @param {typeof fetch} [fetchFn]
- * @returns {Promise<Array<{ name: string, private: boolean, fork: boolean, stargazers_count: number, updated_at: string }>>}
- */
-export async function fetchOwnedRepositories(token, fetchFn = fetch) {
-  const repos = [];
+export async function fetchOwnedRepositories(
+  token: string,
+  fetchFn: FetchLike = fetch
+): Promise<GitHubRepo[]> {
+  const repos: GitHubRepo[] = [];
   let page = 1;
 
   while (true) {
     const url = `${BASE_URL}/user/repos?affiliation=owner&per_page=100&page=${page}`;
     const res = await fetchFn(url, { headers: buildHeaders(token) });
 
-    if (res.status === 429 || (res.status === 403 && res.headers?.get?.("x-ratelimit-remaining") === "0")) {
+    if (res.status === 429 || (res.status === 403 && res.headers?.get("x-ratelimit-remaining") === "0")) {
       throw new RateLimitError();
     }
 
@@ -56,7 +73,7 @@ export async function fetchOwnedRepositories(token, fetchFn = fetch) {
       throw new Error(`Failed to fetch repositories (${res.status} ${res.statusText}).`);
     }
 
-    const batch = await res.json();
+    const batch = (await res.json()) as GitHubRepo[];
     if (!Array.isArray(batch) || batch.length === 0) {
       break;
     }
@@ -71,21 +88,18 @@ export async function fetchOwnedRepositories(token, fetchFn = fetch) {
   return repos;
 }
 
-/**
- * Delete a single repository.
- * Throws RateLimitError on 403/429 rate-limit responses.
- * @param {string} owner
- * @param {string} repoName
- * @param {string} token
- * @param {typeof fetch} [fetchFn]
- */
-export async function deleteRepository(owner, repoName, token, fetchFn = fetch) {
+export async function deleteRepository(
+  owner: string,
+  repoName: string,
+  token: string,
+  fetchFn: FetchLike = fetch
+): Promise<void> {
   const res = await fetchFn(`${BASE_URL}/repos/${owner}/${repoName}`, {
     method: "DELETE",
     headers: buildHeaders(token),
   });
 
-  if (res.status === 429 || (res.status === 403 && res.headers?.get?.("x-ratelimit-remaining") === "0")) {
+  if (res.status === 429 || (res.status === 403 && res.headers?.get("x-ratelimit-remaining") === "0")) {
     throw new RateLimitError();
   }
 

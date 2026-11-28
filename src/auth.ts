@@ -1,10 +1,12 @@
 import { execFileSync } from "node:child_process";
 
-/**
- * Default masked terminal prompt for GitHub Personal Access Token.
- * @returns {Promise<string>}
- */
-export function promptMaskedToken() {
+export interface ResolveTokenDeps {
+  env?: Record<string, string | undefined>;
+  getGhToken?: () => string | null;
+  promptToken?: () => Promise<string>;
+}
+
+export function promptMaskedToken(): Promise<string> {
   return new Promise((resolve) => {
     const stdin = process.stdin;
     const stdout = process.stdout;
@@ -14,7 +16,7 @@ export function promptMaskedToken() {
     if (!stdin.isTTY) {
       let data = "";
       stdin.setEncoding("utf8");
-      stdin.on("data", (chunk) => {
+      stdin.on("data", (chunk: string) => {
         data += chunk;
       });
       stdin.on("end", () => resolve(data.trim()));
@@ -26,7 +28,7 @@ export function promptMaskedToken() {
     stdin.resume();
     stdin.setEncoding("utf8");
 
-    const onData = (ch) => {
+    const onData = (ch: string) => {
       if (ch === "\r" || ch === "\n") {
         stdin.setRawMode(false);
         stdin.pause();
@@ -54,19 +56,7 @@ export function promptMaskedToken() {
   });
 }
 
-/**
- * Resolve GitHub token in priority order:
- * 1. GITHUB_TOKEN env var
- * 2. `gh auth token` CLI
- * 3. Masked interactive prompt
- *
- * @param {object} [deps]
- * @param {Record<string, string | undefined>} [deps.env]
- * @param {() => string | null} [deps.getGhToken]
- * @param {() => Promise<string>} [deps.promptToken]
- * @returns {Promise<string>}
- */
-export async function resolveToken(deps = {}) {
+export async function resolveToken(deps: ResolveTokenDeps = {}): Promise<string> {
   const env = deps.env ?? process.env;
   if (env.GITHUB_TOKEN && env.GITHUB_TOKEN.trim()) {
     return env.GITHUB_TOKEN.trim();
