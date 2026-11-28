@@ -55,6 +55,19 @@ npx gh-repo-cleaner --dry-run
 - **Node.js** `>=18.0.0`
 - A GitHub token with the **`delete_repo`** scope (when using `GITHUB_TOKEN` or manual prompt).
 
+## Troubleshooting
+
+- **`HTTP 403` when deleting a repository:**
+  Your token is missing the `delete_repo` scope. If you authenticate via GitHub CLI, run:
+  ```sh
+  gh auth refresh -h github.com -s delete_repo
+  ```
+  Or provide a Personal Access Token with the `delete_repo` scope via `GITHUB_TOKEN`.
+- **`npx` asks `Ok to proceed? (y)`:**
+  Run `npx -y gh-repo-cleaner` to skip the confirmation prompt.
+- **GitHub API rate limit exceeded (`403` / `429`):**
+  The CLI stops remaining deletions cleanly. Wait for your rate limit window to reset and re-run.
+
 ## License
 
 [MIT](LICENSE)
