@@ -1,11 +1,29 @@
 {
   "name": "gh-repo-cleaner",
-  "description": "A simple and efficient Node.js script to delete multiple GitHub repositories at once while ensuring that specified repositories are protected from deletion.",
-  "version": "1.0.0",
+  "description": "Zero-dependency interactive CLI to cleanly delete multiple GitHub repositories at once.",
+  "version": "2.0.0",
   "type": "module",
-  "main": "index.js",
-  "license": "MIT",
-  "dependencies": {
-    "axios": "^1.7.9"
-  }
+  "bin": {
+    "gh-repo-cleaner": "./bin/cli.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "github",
+    "cli",
+    "repository",
+    "cleaner",
+    "delete"
+  ],
+  "license": "MIT"
 }
