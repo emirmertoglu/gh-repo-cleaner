@@ -48,7 +48,7 @@ export async function fetchOwnedRepositories(token, fetchFn = fetch) {
     const url = `${BASE_URL}/user/repos?affiliation=owner&per_page=100&page=${page}`;
     const res = await fetchFn(url, { headers: buildHeaders(token) });
 
-    if (res.status === 403 || res.status === 429) {
+    if (res.status === 429 || (res.status === 403 && res.headers?.get?.("x-ratelimit-remaining") === "0")) {
       throw new RateLimitError();
     }
 
