@@ -24,7 +24,7 @@ describe("selector helpers", () => {
   });
 
   it("toggles selection opt-in state", () => {
-    const selected = new Set();
+    const selected = new Set<string>();
     toggleSelection(selected, "repo-1");
     assert.equal(selected.has("repo-1"), true);
     toggleSelection(selected, "repo-1");

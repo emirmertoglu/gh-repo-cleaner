@@ -1,7 +1,23 @@
 import { createInterface } from "node:readline/promises";
-import { deleteRepository, RateLimitError } from "./github.js";
+import { deleteRepository, RateLimitError, type GitHubRepo } from "./github.js";
 
-async function defaultConfirm(repos) {
+export interface RunDeletionOptions {
+  owner: string;
+  token: string;
+  repos: GitHubRepo[];
+  dryRun?: boolean;
+  confirmFn?: (repos: GitHubRepo[]) => Promise<boolean>;
+  deleteFn?: (owner: string, name: string, token: string) => Promise<void>;
+}
+
+export interface RunDeletionResult {
+  deleted: number;
+  failed: number;
+  dryRun?: boolean;
+  cancelled?: boolean;
+}
+
+async function defaultConfirm(repos: GitHubRepo[]): Promise<boolean> {
   console.log(`\n⚠️  You are about to PERMANENTLY DELETE ${repos.length} repository(ies):`);
   for (const repo of repos) {
     console.log(`   - ${repo.name}`);
@@ -16,16 +32,6 @@ async function defaultConfirm(repos) {
   }
 }
 
-/**
- * Execute dry-run preview or sequential deletion with confirmation and summary.
- * @param {object} opts
- * @param {string} opts.owner
- * @param {string} opts.token
- * @param {Array<{ name: string }>} opts.repos
- * @param {boolean} [opts.dryRun]
- * @param {(repos: Array<{ name: string }>) => Promise<boolean>} [opts.confirmFn]
- * @param {(owner: string, name: string, token: string) => Promise<void>} [opts.deleteFn]
- */
 export async function runDeletion({
   owner,
   token,
@@ -33,7 +39,7 @@ export async function runDeletion({
   dryRun = false,
   confirmFn = defaultConfirm,
   deleteFn = deleteRepository,
-}) {
+}: RunDeletionOptions): Promise<RunDeletionResult> {
   if (dryRun) {
     console.log(`\n[dry-run] Would delete ${repos.length} repository(ies):`);
     for (const repo of repos) {
@@ -56,13 +62,14 @@ export async function runDeletion({
       await deleteFn(owner, repo.name, token);
       console.log(`✅ Deleted: ${repo.name}`);
       deleted++;
-    } catch (err) {
+    } catch (err: unknown) {
       if (err instanceof RateLimitError) {
         console.error(`⛔ ${err.message} Stopping remaining deletions.`);
         failed += repos.length - deleted - failed;
         break;
       }
-      console.error(`❌ Failed to delete ${repo.name}: ${err.message}`);
+      const message = err instanceof Error ? err.message : String(err);
+      console.error(`❌ Failed to delete ${repo.name}: ${message}`);
       failed++;
     }
   }

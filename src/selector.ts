@@ -1,20 +1,13 @@
-/**
- * Filter repositories by case-insensitive substring match on name.
- * @param {Array<{ name: string }>} repos
- * @param {string} query
- */
-export function filterRepos(repos, query) {
+import type { GitHubRepo } from "./github.js";
+
+export function filterRepos<T extends { name: string }>(repos: T[], query: string): T[] {
   const q = query.trim().toLowerCase();
   if (!q) return repos;
   return repos.filter((r) => r.name.toLowerCase().includes(q));
 }
 
-/**
- * Format a single repository line with metadata badges.
- * @param {{ name: string, private?: boolean, fork?: boolean, stargazers_count?: number, updated_at?: string }} repo
- */
-export function formatRepoLabel(repo) {
-  const badges = [];
+export function formatRepoLabel(repo: GitHubRepo): string {
+  const badges: string[] = [];
   if (repo.private) badges.push("[private]");
   if (repo.fork) badges.push("[fork]");
   if (typeof repo.stargazers_count === "number" && repo.stargazers_count > 0) {
@@ -26,12 +19,7 @@ export function formatRepoLabel(repo) {
   return badges.length > 0 ? `${repo.name}  (${badges.join(" ")})` : repo.name;
 }
 
-/**
- * Toggle a repository name in the selected Set.
- * @param {Set<string>} selected
- * @param {string} name
- */
-export function toggleSelection(selected, name) {
+export function toggleSelection(selected: Set<string>, name: string): Set<string> {
   if (selected.has(name)) {
     selected.delete(name);
   } else {
@@ -40,13 +28,7 @@ export function toggleSelection(selected, name) {
   return selected;
 }
 
-/**
- * Interactive raw-mode terminal multi-select UI.
- * Opt-in: nothing is selected by default.
- * @param {Array<{ name: string, private?: boolean, fork?: boolean, stargazers_count?: number, updated_at?: string }>} repos
- * @returns {Promise<Array<{ name: string }>>}
- */
-export function selectRepositories(repos) {
+export function selectRepositories(repos: GitHubRepo[]): Promise<GitHubRepo[]> {
   if (!process.stdin.isTTY) {
     throw new Error("Interactive selection requires a TTY terminal.");
   }
@@ -54,7 +36,7 @@ export function selectRepositories(repos) {
   return new Promise((resolve) => {
     const stdin = process.stdin;
     const stdout = process.stdout;
-    const selected = new Set();
+    const selected = new Set<string>();
     let query = "";
     let cursor = 0;
     let renderedLines = 0;
@@ -71,7 +53,10 @@ export function selectRepositories(repos) {
         cursor = Math.max(0, filtered.length - 1);
       }
 
-      const start = Math.max(0, Math.min(cursor - Math.floor(maxVisible / 2), filtered.length - maxVisible));
+      const start = Math.max(
+        0,
+        Math.min(cursor - Math.floor(maxVisible / 2), filtered.length - maxVisible)
+      );
       const slice = filtered.slice(start, start + maxVisible);
 
       const lines = [
@@ -103,7 +88,7 @@ export function selectRepositories(repos) {
       stdin.removeListener("data", onData);
     };
 
-    const onData = (key) => {
+    const onData = (key: string) => {
       const filtered = filterRepos(repos, query);
 
       if (key === "\u0003" || key === "\x1b") {

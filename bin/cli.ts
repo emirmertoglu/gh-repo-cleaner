@@ -8,9 +8,9 @@ import { selectRepositories } from "../src/selector.js";
 import { runDeletion } from "../src/runner.js";
 
 const require = createRequire(import.meta.url);
-const pkg = require("../package.json");
+const pkg = require("../../package.json") as { version: string };
 
-async function main() {
+async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
 
   if (args.unknown.length > 0) {
@@ -63,7 +63,8 @@ async function main() {
   });
 }
 
-main().catch((err) => {
-  console.error(`❌ ${err.message}`);
+main().catch((err: unknown) => {
+  const message = err instanceof Error ? err.message : String(err);
+  console.error(`❌ ${message}`);
   process.exitCode = 1;
 });

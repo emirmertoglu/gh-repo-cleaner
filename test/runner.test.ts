@@ -51,7 +51,7 @@ describe("runDeletion", () => {
   });
 
   it("stops immediately on RateLimitError", async () => {
-    const called = [];
+    const called: string[] = [];
     const result = await runDeletion({
       owner: "emir",
       token: "tok",
