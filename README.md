@@ -1,66 +1,26 @@
-# 🚀 gh-repo-cleaner
+# gh-repo-cleaner
 
-A simple and efficient Node.js script to **delete multiple GitHub repositories at once** while ensuring that specified repositories are **protected from deletion**.
+Zero-dependency interactive CLI to cleanly delete multiple GitHub repositories at once.
 
-## ✨ Features
-
-- Fetches **all** repositories from your GitHub account (handles pagination).
-- **Excludes specific repositories** from deletion using an escape list.
-- Deletes repositories **sequentially** to avoid hitting GitHub API rate limits.
-- Provides **clear logs** on which repositories were deleted and which failed.
-
-## 📌 Prerequisites
-
-- **Node.js** (v14 or later)
-- **[A GitHub Personal Access Token](https://github.com/settings/tokens)** with `repo` and `delete_repo` permissions.
-
-## 🚀 Installation & Usage
-
-### 1️⃣ Clone the repository
+## Usage
 
 ```sh
-git clone https://github.com/emirxmertoglu/gh-repo-cleaner.git
-cd gh-repo-cleaner
+npx gh-repo-cleaner
 ```
 
-### 2️⃣ Install dependencies
+### Options
 
-Since this script only uses **Axios**, you can install it via:
+- `--dry-run`: Preview selected repositories without deleting anything
+- `-h, --help`: Show help message
+- `-v, --version`: Show CLI version
 
-```sh
-yarn install
-```
+## Features
 
-### 3️⃣ Configure your credentials
+- **Zero dependencies**: Uses Node.js `>=18.0.0` built-in `fetch`, `readline`, and `child_process`.
+- **Automatic authentication**: Resolves your token from `GITHUB_TOKEN`, `gh auth token`, or a masked terminal prompt.
+- **Safe by default**: Lists only repositories you own (`affiliation=owner`) with nothing selected by default (opt-in).
+- **Interactive multi-select**: Navigate with `↑`/`↓`, toggle with `Space`, type to filter in real time, and confirm with `DELETE`.
 
-Open `index.js` and replace the placeholders:
+## License
 
-```javascript
-const GITHUB_ACCESS_TOKEN = "your_personal_access_token";
-const USERNAME = "your_github_username";
-const ESCAPE_LIST = ["repo1", "repo2", "repo3"];
-```
-
-### 4️⃣ Run the script
-
-```sh
-node index.js
-```
-
-### 📌 Important Notes
-
-- This **action is irreversible**! Double-check the `ESCAPE_LIST` before running the script.
-- GitHub imposes **rate limits** on API requests. If you have too many repositories, you might hit these limits.
-
-## 🤝 Contributing
-
-Feel free to **fork** this repository and submit **pull requests**. Any contributions, whether fixing bugs, optimizing code, or adding features, are welcome!
-
-## 🐟 License
-
-This project is licensed under the **MIT License**.
-
-## 📚 Sources
-
-- [List repositories for a user](https://docs.github.com/en/rest/repos/repos?apiVersion=2022-11-28#list-repositories-for-a-user)
-- [Delete a repository](https://docs.github.com/en/rest/repos/repos?apiVersion=2022-11-28#delete-a-repository)
+MIT
