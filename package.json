@@ -1,10 +1,18 @@
 {
   "name": "gh-repo-cleaner",
   "description": "Zero-dependency interactive CLI to cleanly delete multiple GitHub repositories at once.",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "type": "module",
   "bin": {
     "gh-repo-cleaner": "./dist/bin/cli.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/emirmertoglu/gh-repo-cleaner.git"
+  },
+  "homepage": "https://github.com/emirmertoglu/gh-repo-cleaner#readme",
+  "bugs": {
+    "url": "https://github.com/emirmertoglu/gh-repo-cleaner/issues"
   },
   "files": [
     "dist",
